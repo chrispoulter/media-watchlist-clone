@@ -1,0 +1,8 @@
+{
+  "appHost": {
+    "path": "MediaWatchlist.AppHost/MediaWatchlist.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.0"
+  }
+}

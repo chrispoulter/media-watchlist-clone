@@ -1,0 +1,81 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { toast } from 'sonner';
+import { FormInputField } from '@/components/form/form-input-field';
+import { Button } from '@/components/ui/button';
+import { FieldGroup } from '@/components/ui/field';
+import { useSetPassword } from '../profile-queries';
+
+const schema = z
+    .object({
+        newPassword: z
+            .string()
+            .min(8, 'Password must be at least 8 characters')
+            .max(128, 'Password must be no more than 128 characters'),
+        confirmNewPassword: z.string(),
+    })
+    .refine((data) => data.newPassword === data.confirmNewPassword, {
+        message: 'Passwords do not match',
+        path: ['confirmNewPassword'],
+    });
+
+type SetPasswordFormValues = z.infer<typeof schema>;
+
+export function SetPasswordForm() {
+    const { mutate: setPassword, isPending } = useSetPassword();
+
+    const form = useForm<SetPasswordFormValues>({
+        resolver: zodResolver(schema),
+        defaultValues: {
+            newPassword: '',
+            confirmNewPassword: '',
+        },
+    });
+
+    const onSubmit = ({ newPassword }: SetPasswordFormValues) =>
+        setPassword(
+            { newPassword },
+            {
+                onSuccess: () => toast.success('Password set successfully'),
+                onError: (error) => toast.error(error.message),
+            }
+        );
+
+    return (
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+            <FieldGroup>
+                <p className="text-sm text-muted-foreground">
+                    You currently sign in with a linked account. Add a password
+                    to also sign in with your email address.
+                </p>
+
+                <FormInputField
+                    control={form.control}
+                    name="newPassword"
+                    label="Password"
+                    type="password"
+                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    required
+                />
+
+                <FormInputField
+                    control={form.control}
+                    name="confirmNewPassword"
+                    label="Confirm password"
+                    type="password"
+                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    required
+                />
+
+                <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                    <Button type="submit" disabled={isPending}>
+                        {isPending ? 'Setting...' : 'Set Password'}
+                    </Button>
+                </div>
+            </FieldGroup>
+        </form>
+    );
+}

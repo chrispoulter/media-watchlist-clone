@@ -1,0 +1,58 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { FormOtpField } from '@/components/form/form-otp-field';
+import { Button } from '@/components/ui/button';
+import { FieldGroup } from '@/components/ui/field';
+
+const schema = z.object({
+    code: z.string().length(6, 'Code must be 6 digits'),
+});
+
+export type TwoFactorFormValues = z.infer<typeof schema>;
+
+interface TwoFactorFormProps {
+    loading?: boolean;
+    onSubmit: (values: TwoFactorFormValues) => void;
+    onUseRecoveryCode: () => void;
+}
+
+export function TwoFactorForm({
+    loading,
+    onSubmit,
+    onUseRecoveryCode,
+}: TwoFactorFormProps) {
+    const form = useForm<TwoFactorFormValues>({
+        resolver: zodResolver(schema),
+        defaultValues: {
+            code: '',
+        },
+        // HACK: prevent RHF from auto-focusing the first invalid field on submit, which breaks error state render
+        shouldFocusError: false,
+    });
+
+    return (
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+            <FieldGroup>
+                <FormOtpField
+                    control={form.control}
+                    name="code"
+                    label="Authentication code"
+                    autoFocus
+                    className="items-center *:w-auto"
+                />
+
+                <Button type="submit" disabled={loading}>
+                    {loading ? 'Verifying...' : 'Verify'}
+                </Button>
+                <Button
+                    type="button"
+                    variant="link"
+                    onClick={onUseRecoveryCode}
+                >
+                    Use Recovery Code Instead
+                </Button>
+            </FieldGroup>
+        </form>
+    );
+}

@@ -1,0 +1,96 @@
+services:
+  media-watchlist-server:
+    image: media-watchlist-server:latest
+    build:
+      context: .
+      dockerfile: ./MediaWatchlist.Server/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Database: Host=host.docker.internal;Port=5432;Database=media_watchlist;Username=postgres;Password=password
+      ConnectionStrings__Mail: Endpoint=smtp://host.docker.internal:1025
+      Email__SiteUrl: http://localhost:5257
+      Email__FromAddress: media-watchlist@chrispoulter.com
+      # VITE_FEATURE_X: ${VITE_FEATURE_X:-}
+      Logging__Console__FormatterName: json
+      Logging__LogLevel__Microsoft.EntityFrameworkCore: Warning
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      OTEL_SERVICE_NAME: server
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local
+    ports:
+      - 5257:8080
+    depends_on:
+      media-watchlist-migrations:
+        condition: service_completed_successfully
+
+  media-watchlist-fixture-sync:
+    image: media-watchlist-fixture-sync:latest
+    build:
+      context: .
+      dockerfile: ./MediaWatchlist.FixtureSync/Dockerfile
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__Database: Host=host.docker.internal;Port=5432;Database=media_watchlist;Username=postgres;Password=password
+      FixtureSync__Provider: Mock
+      Logging__Console__FormatterName: json
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      OTEL_SERVICE_NAME: fixture-sync
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local
+    restart: "no"
+    depends_on:
+      media-watchlist-migrations:
+        condition: service_completed_successfully
+
+  media-watchlist-migrations:
+    image: media-watchlist-migrations:latest
+    build:
+      context: .
+      dockerfile: ./MediaWatchlist.MigrationService/Dockerfile
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__Database: Host=host.docker.internal;Port=5432;Database=media_watchlist;Username=postgres;Password=password
+      Logging__Console__FormatterName: json
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      OTEL_SERVICE_NAME: migrations
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aspire-dashboard:
+        condition: service_started
+
+  postgres:
+    image: postgres:18.6
+    user: postgres
+    environment:
+      POSTGRES_DB: media_watchlist
+      POSTGRES_PASSWORD: password
+    ports:
+      - 5432:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    restart: always
+    healthcheck:
+      test: [ "CMD", "pg_isready" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  mailpit:
+    image: axllent/mailpit:v1.31.2
+    ports:
+      - 1025:1025
+      - 8025:8025
+    restart: always
+
+  aspire-dashboard:
+    image: mcr.microsoft.com/aspire/dashboard:17.0
+    environment:
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - 18888:18888
+    restart: always
+
+volumes:
+  postgres_data:

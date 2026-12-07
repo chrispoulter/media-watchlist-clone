@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-MediaWatchlist.MigrationService-7e251119-2d42-477c-99de-3b23b79b5865</UserSecretsId>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference
+      Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL"
+      Version="17.0.0-preview.1.26567.5"
+    />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MediaWatchlist.Data\MediaWatchlist.Data.csproj" />
+    <ProjectReference Include="..\MediaWatchlist.ServiceDefaults\MediaWatchlist.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

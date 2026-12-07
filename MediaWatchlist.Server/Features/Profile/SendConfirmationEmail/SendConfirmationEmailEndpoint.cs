@@ -1,0 +1,51 @@
+using MediaWatchlist.Data.Users;
+using MediaWatchlist.Server.Common.Authentication;
+using MediaWatchlist.Server.Common.Infrastructure;
+using MediaWatchlist.Server.Features.Account.Register;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Rebus.Bus;
+
+namespace MediaWatchlist.Server.Features.Profile.SendConfirmationEmail;
+
+public class SendConfirmationEmailEndpoint : IEndpoint
+{
+    public void MapEndpoints(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/profile/send-confirmation-email", HandleAsync)
+            .RequireAuthorization()
+            .WithTags(Tags.Profile)
+            .WithSummary("Send Confirmation Email")
+            .WithDescription("Send another link to confirm the current user's email address.");
+    }
+
+    private static async Task<IResult> HandleAsync(
+        [FromBody] object empty,
+        CurrentUser currentUser,
+        UserManager<User> userManager,
+        IBus bus
+    )
+    {
+        var user = await userManager.GetUserAsync(currentUser);
+
+        if (user is null)
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "User not found."
+            );
+        }
+
+        if (user.EmailConfirmed)
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Your email address is already verified."
+            );
+        }
+
+        await bus.SendLocal(new SendEmailConfirmation(user.Id));
+
+        return Results.Ok();
+    }
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://media-watchlist.chrispoulter.com/sitemap.xml

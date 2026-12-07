@@ -21,15 +21,6 @@ var migrations = builder
     .WithReference(database)
     .WaitFor(database);
 
-builder
-    .AddDotnetProject(
-        "fixture-sync",
-        "../MediaWatchlist.FixtureSync/MediaWatchlist.FixtureSync.csproj"
-    )
-    .WithReference(database)
-    .WaitForCompletion(migrations)
-    .WithExplicitStart();
-
 var server = builder
     .AddDotnetProject("server", "../MediaWatchlist.Server/MediaWatchlist.Server.csproj")
     .WithExternalHttpEndpoints()

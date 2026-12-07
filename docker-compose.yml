@@ -23,24 +23,6 @@ services:
       media-watchlist-migrations:
         condition: service_completed_successfully
 
-  media-watchlist-fixture-sync:
-    image: media-watchlist-fixture-sync:latest
-    build:
-      context: .
-      dockerfile: ./MediaWatchlist.FixtureSync/Dockerfile
-    environment:
-      DOTNET_ENVIRONMENT: Development
-      ConnectionStrings__Database: Host=host.docker.internal;Port=5432;Database=media_watchlist;Username=postgres;Password=password
-      FixtureSync__Provider: Mock
-      Logging__Console__FormatterName: json
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
-      OTEL_SERVICE_NAME: fixture-sync
-      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local
-    restart: "no"
-    depends_on:
-      media-watchlist-migrations:
-        condition: service_completed_successfully
-
   media-watchlist-migrations:
     image: media-watchlist-migrations:latest
     build:

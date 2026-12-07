@@ -22,7 +22,6 @@
   <Project Path="MediaWatchlist.Server/MediaWatchlist.Server.csproj" />
   <Project Path="MediaWatchlist.AppHost/MediaWatchlist.AppHost.csproj" />
   <Project Path="MediaWatchlist.Data/MediaWatchlist.Data.csproj" />
-  <Project Path="MediaWatchlist.FixtureSync/MediaWatchlist.FixtureSync.csproj" />
   <Project Path="MediaWatchlist.MigrationService/MediaWatchlist.MigrationService.csproj" />
   <Project Path="MediaWatchlist.ServiceDefaults/MediaWatchlist.ServiceDefaults.csproj" />
   <Project Path="MediaWatchlist.Client/MediaWatchlist.Client.esproj">

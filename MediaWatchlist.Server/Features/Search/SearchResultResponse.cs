@@ -8,5 +8,6 @@ public record SearchResultResponse(
     string Title,
     string? PosterUrl,
     string? Overview,
-    DateOnly? ReleaseDate
+    DateOnly? ReleaseDate,
+    int? WatchlistItemId
 );

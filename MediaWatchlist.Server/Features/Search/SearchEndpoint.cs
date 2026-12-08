@@ -1,7 +1,10 @@
+using MediaWatchlist.Data;
+using MediaWatchlist.Server.Common.Authentication;
 using MediaWatchlist.Server.Common.Caching;
 using MediaWatchlist.Server.Common.Infrastructure;
 using MediaWatchlist.Server.Common.Tmdb;
 using MediaWatchlist.Server.Common.Validation;
+using Microsoft.EntityFrameworkCore;
 
 namespace MediaWatchlist.Server.Features.Search;
 
@@ -16,13 +19,17 @@ public class SearchEndpoint : IEndpoint
             .Produces<IEnumerable<SearchResultResponse>>()
             .WithTags(Tags.Search)
             .WithSummary("Search")
-            .WithDescription("Search TMDB for movies and TV shows.");
+            .WithDescription(
+                "Search TMDB for movies and TV shows, flagging any already in the current user's watchlist."
+            );
     }
 
     private static async Task<IResult> HandleAsync(
         [AsParameters] SearchRequest request,
         ITmdbClient tmdbClient,
         ICacheService cacheService,
+        CurrentUser currentUser,
+        MediaWatchlistDbContext dbContext,
         CancellationToken cancellationToken
     )
     {
@@ -35,6 +42,13 @@ public class SearchEndpoint : IEndpoint
             cancellationToken: cancellationToken
         );
 
+        var providerIds = results.Select(item => item.ProviderId).Distinct().ToList();
+
+        var watchlistItemIds = await dbContext
+            .WatchlistItems.AsNoTracking()
+            .Where(w => w.UserId == currentUser.Id && providerIds.Contains(w.ProviderId))
+            .ToDictionaryAsync(w => (w.ProviderId, w.MediaType), w => w.Id, cancellationToken);
+
         return Results.Ok(
             results.Select(item => new SearchResultResponse(
                 item.ProviderId,
@@ -42,7 +56,10 @@ public class SearchEndpoint : IEndpoint
                 item.Title,
                 item.PosterUrl,
                 item.Overview,
-                item.ReleaseDate
+                item.ReleaseDate,
+                watchlistItemIds.TryGetValue((item.ProviderId, item.MediaType), out var id)
+                    ? id
+                    : null
             ))
         );
     }

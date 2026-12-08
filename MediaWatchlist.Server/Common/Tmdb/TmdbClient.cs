@@ -55,8 +55,10 @@ public class TmdbClient(
                     (item.Title ?? item.Name)!,
                     string.IsNullOrEmpty(item.PosterPath)
                         ? null
-                        : new Uri(settings.Value.ImageUrl, item.PosterPath.TrimStart('/'))
-                            .ToString(),
+                        : new Uri(
+                            settings.Value.ImageUrl,
+                            item.PosterPath.TrimStart('/')
+                        ).ToString(),
                     string.IsNullOrWhiteSpace(item.Overview) ? null : item.Overview,
                     ParseDate(item.ReleaseDate ?? item.FirstAirDate)
                 )),

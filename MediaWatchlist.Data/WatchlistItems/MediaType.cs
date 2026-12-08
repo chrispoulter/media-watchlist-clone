@@ -4,7 +4,7 @@ namespace MediaWatchlist.Data.WatchlistItems;
 
 public enum MediaType
 {
-    Movie = 0,
+    Movie = 1,
 
-    TvShow = 1
+    TvShow = 2,
 }

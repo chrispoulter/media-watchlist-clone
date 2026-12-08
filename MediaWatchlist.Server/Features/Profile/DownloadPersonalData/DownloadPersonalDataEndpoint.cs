@@ -1,9 +1,12 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using MediaWatchlist.Data;
 using MediaWatchlist.Data.Users;
 using MediaWatchlist.Server.Common.Authentication;
 using MediaWatchlist.Server.Common.Infrastructure;
+using MediaWatchlist.Server.Features.Watchlist;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace MediaWatchlist.Server.Features.Profile.DownloadPersonalData;
 
@@ -29,7 +32,9 @@ public class DownloadPersonalDataEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         CurrentUser currentUser,
-        UserManager<User> userManager
+        UserManager<User> userManager,
+        MediaWatchlistDbContext dbContext,
+        CancellationToken cancellationToken
     )
     {
         var user = await userManager.GetUserAsync(currentUser);
@@ -44,13 +49,22 @@ public class DownloadPersonalDataEndpoint : IEndpoint
 
         var logins = await userManager.GetLoginsAsync(user);
 
+        var watchlist = await dbContext
+            .WatchlistItems.AsNoTracking()
+            .Where(w => w.UserId == user.Id)
+            .OrderBy(w => w.Position)
+            .ThenBy(w => w.Id)
+            .Select(WatchlistItemResponse.Projection)
+            .ToListAsync(cancellationToken);
+
         var response = new PersonalDataResponse(
             user.Id,
             user.Name,
             user.Email,
             user.EmailConfirmed,
             user.TwoFactorEnabled,
-            logins.Select(l => l.LoginProvider)
+            logins.Select(l => l.LoginProvider),
+            watchlist
         );
 
         return Results.File(

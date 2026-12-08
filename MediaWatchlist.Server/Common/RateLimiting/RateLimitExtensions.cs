@@ -102,7 +102,4 @@ public static class RateLimitExtensions
         context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } userId
             ? $"user:{userId}"
             : $"ip:{context.Connection.RemoteIpAddress}";
-
-    public static string RouteValue(this HttpContext context, string routeValueName) =>
-        $"{routeValueName}:{context.GetRouteValue(routeValueName)}";
 }

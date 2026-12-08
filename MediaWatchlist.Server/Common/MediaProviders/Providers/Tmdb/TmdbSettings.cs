@@ -1,8 +1,8 @@
-namespace MediaWatchlist.Server.Common.MediaProviders.Tmdb;
+namespace MediaWatchlist.Server.Common.MediaProviders.Providers.Tmdb;
 
 public class TmdbSettings
 {
-    public static string SectionName { get; } = "Tmdb";
+    public static string SectionName { get; } = $"{MediaProviderSettings.SectionName}:Tmdb";
 
     public Uri ApiUrl { get; set; } = new("https://api.themoviedb.org/3/");
 

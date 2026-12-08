@@ -3,28 +3,32 @@ using System.Text.Json;
 using MediaWatchlist.Data.WatchlistItems;
 using Microsoft.Extensions.Options;
 
-namespace MediaWatchlist.Server.Common.MediaProviders.Tmdb;
+namespace MediaWatchlist.Server.Common.MediaProviders.Providers.Tmdb;
 
 public class TmdbMediaProvider(
-    HttpClient httpClient,
+    IHttpClientFactory httpClientFactory,
     IOptions<TmdbSettings> settings,
     ILogger<TmdbMediaProvider> logger
 ) : IMediaProvider
 {
-    public const string ProviderName = "tmdb";
+    public const string HttpClientName = "Tmdb";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
     };
 
-    public string Name => ProviderName;
+    private readonly TmdbSettings _settings = settings.Value;
 
-    public async Task<IReadOnlyList<MediaSearchResult>> SearchAsync(
+    public string Source => "tmdb";
+
+    public async Task<IReadOnlyList<ProviderMedia>> SearchAsync(
         string query,
         CancellationToken cancellationToken = default
     )
     {
+        var httpClient = httpClientFactory.CreateClient(HttpClientName);
+
         using var response = await httpClient.GetAsync(
             $"search/multi?query={Uri.EscapeDataString(query)}",
             cancellationToken
@@ -51,16 +55,13 @@ public class TmdbMediaProvider(
         [
             .. (data?.Results ?? [])
                 .Where(item => item.MediaType is "movie" or "tv")
-                .Select(item => new MediaSearchResult(
-                    $"{ProviderName}:{item.Id}",
+                .Select(item => new ProviderMedia(
+                    item.Id.ToString(CultureInfo.InvariantCulture),
                     item.MediaType == "movie" ? MediaType.Movie : MediaType.TvShow,
                     (item.Title ?? item.Name)!,
                     string.IsNullOrEmpty(item.PosterPath)
                         ? null
-                        : new Uri(
-                            settings.Value.ImageUrl,
-                            item.PosterPath.TrimStart('/')
-                        ).ToString(),
+                        : new Uri(_settings.ImageUrl, item.PosterPath.TrimStart('/')).ToString(),
                     string.IsNullOrWhiteSpace(item.Overview) ? null : item.Overview,
                     ParseDate(item.ReleaseDate ?? item.FirstAirDate)
                 )),

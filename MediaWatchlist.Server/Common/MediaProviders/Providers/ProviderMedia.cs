@@ -1,9 +1,9 @@
 using MediaWatchlist.Data.WatchlistItems;
 
-namespace MediaWatchlist.Server.Common.MediaProviders;
+namespace MediaWatchlist.Server.Common.MediaProviders.Providers;
 
-public record MediaSearchResult(
-    string ProviderId,
+public record ProviderMedia(
+    string ExternalId,
     MediaType MediaType,
     string Title,
     string? PosterUrl,

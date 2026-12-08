@@ -2,7 +2,7 @@ using MediaWatchlist.Data;
 using MediaWatchlist.Server.Common.Authentication;
 using MediaWatchlist.Server.Common.Caching;
 using MediaWatchlist.Server.Common.Infrastructure;
-using MediaWatchlist.Server.Common.MediaProviders;
+using MediaWatchlist.Server.Common.MediaProviders.Providers;
 using MediaWatchlist.Server.Common.Validation;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,13 +36,17 @@ public class SearchEndpoint : IEndpoint
         var query = request.Query!.Trim().ToLowerInvariant();
 
         var results = await cacheService.GetOrCreateAsync(
-            $"search:{mediaProvider.Name}:{query}",
+            $"search:{mediaProvider.Source}:{query}",
             async token => await mediaProvider.SearchAsync(query, token),
             policyName: CachePolicies.Search,
             cancellationToken: cancellationToken
         );
 
-        var providerIds = results.Select(item => item.ProviderId).Distinct().ToList();
+        var media = results
+            .Select(item => (ProviderId: $"{mediaProvider.Source}:{item.ExternalId}", Item: item))
+            .ToList();
+
+        var providerIds = media.Select(m => m.ProviderId).Distinct().ToList();
 
         var watchlistItemIds = await dbContext
             .WatchlistItems.AsNoTracking()
@@ -50,14 +54,14 @@ public class SearchEndpoint : IEndpoint
             .ToDictionaryAsync(w => (w.ProviderId, w.MediaType), w => w.Id, cancellationToken);
 
         return Results.Ok(
-            results.Select(item => new SearchResultResponse(
-                item.ProviderId,
-                item.MediaType,
-                item.Title,
-                item.PosterUrl,
-                item.Overview,
-                item.ReleaseDate,
-                watchlistItemIds.TryGetValue((item.ProviderId, item.MediaType), out var id)
+            media.Select(m => new SearchResultResponse(
+                m.ProviderId,
+                m.Item.MediaType,
+                m.Item.Title,
+                m.Item.PosterUrl,
+                m.Item.Overview,
+                m.Item.ReleaseDate,
+                watchlistItemIds.TryGetValue((m.ProviderId, m.Item.MediaType), out var id)
                     ? id
                     : null
             ))

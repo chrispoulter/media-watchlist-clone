@@ -73,7 +73,7 @@ Google sign-in is optional. It's turned on only when `Authentication:Google:Clie
 
 ### TMDB
 
-Search uses the TMDB API by default, and needs `Tmdb:ApiReadToken`.
+Search uses the TMDB API by default, and needs `MediaProvider:Tmdb:ApiReadToken`.
 
 1. Create a free account at [themoviedb.org](https://www.themoviedb.org/), then go to **Settings → API** and request an API key.
 2. Copy the **API Read Access Token** (the long token, not the short API key).
@@ -81,13 +81,15 @@ Search uses the TMDB API by default, and needs `Tmdb:ApiReadToken`.
 
    ```json
    {
-     "Tmdb": {
-       "ApiReadToken": "<read access token>"
+     "MediaProvider": {
+       "Tmdb": {
+         "ApiReadToken": "<read access token>"
+       }
      }
    }
    ```
 
-`Tmdb:ApiUrl` and `Tmdb:ImageUrl` default to TMDB's API and its 300px-wide poster images, and rarely need changing.
+`MediaProvider:Tmdb:ApiUrl` and `MediaProvider:Tmdb:ImageUrl` default to TMDB's API and its 300px-wide poster images, and rarely need changing.
 
 ### Email
 
@@ -111,12 +113,12 @@ Static files are served by `StaticFileExtensions`. Files under `/assets` have co
 
 Search goes through the server to a media provider, and results are cached for a few minutes so repeated searches don't call the provider again. Adding a title to the watchlist stores a copy of its details, so viewing the watchlist never calls the provider.
 
-TMDB is the only provider today, but it sits behind `IMediaProvider` (`MediaWatchlist.Server/Common/MediaProviders`), and `MediaProvider:Name` chooses which one is used. Each title is saved with a provider ID made of the provider's name and its own ID, such as `tmdb:603`. To add a provider:
+TMDB is the only provider today, but it sits behind `IMediaProvider` (`MediaWatchlist.Server/Common/MediaProviders`), and `MediaProvider:Provider` chooses which one is used. Each title is saved with a provider ID made of the provider's `Source` and its own ID for the title, such as `tmdb:603`. To add a provider:
 
-1. Implement `IMediaProvider`, with a `Name` that never changes once items are saved.
-2. Register it in `MediaProviderExtensions.AddMediaProvider` under that name.
+1. Implement `IMediaProvider` in a folder under `Providers`, with a `Source` that never changes once items are saved.
+2. Register it in `MediaProviderExtensions.AddMediaProvider` under a new `MediaProvider:Provider` name, with its settings in `MediaProvider:<Name>`.
 
-Watchlist items keep their provider ID, so switching providers doesn't affect items already saved, but new items can only come from the active provider.
+Watchlist items keep their provider ID, so switching providers doesn't affect items already saved.
 
 ## Development
 
@@ -148,7 +150,7 @@ On every push to `main`, `develop`, `feature/**`, `release/**` and `hotfix/**`, 
 In production:
 
 - **Migrations:** set `ConnectionStrings__Database` and run it as a manually triggered job, for example an Azure Container Apps job named by the `AZURE_MIGRATIONS_JOB` variable. The deploy pipeline updates the job's image, starts it and waits for that execution to succeed before updating the other containers. If the execution fails, or the step doesn't finish within 4 minutes, the deploy stops. The job's replica timeout (120s) must stay below that limit.
-- **Server:** run the `-server` image as a container app with external ingress on port 8080, for example the Azure Container App named by the `AZURE_SERVER_APP` variable. It serves both the API and the client. Set `ConnectionStrings__Database`, `ConnectionStrings__Mail`, `Email__SiteUrl` (the site's public URL), `Email__FromAddress`, `Tmdb__ApiReadToken` (stored as a secret) and `DataProtection__Certificate` (a base64-encoded PFX with an empty password, stored as a secret, which encrypts the data protection keys in the database; use a different one per environment). Optionally, set `Authentication__Google__*` and any `VITE_*` client settings.
+- **Server:** run the `-server` image as a container app with external ingress on port 8080, for example the Azure Container App named by the `AZURE_SERVER_APP` variable. It serves both the API and the client. Set `ConnectionStrings__Database`, `ConnectionStrings__Mail`, `Email__SiteUrl` (the site's public URL), `Email__FromAddress`, `MediaProvider__Tmdb__ApiReadToken` (stored as a secret) and `DataProtection__Certificate` (a base64-encoded PFX with an empty password, stored as a secret, which encrypts the data protection keys in the database; use a different one per environment). Optionally, set `Authentication__Google__*` and any `VITE_*` client settings.
 
 ## Attribution
 

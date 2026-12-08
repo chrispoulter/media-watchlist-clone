@@ -33,7 +33,7 @@ builder
     .AddRateLimiting()
     .AddRateLimitPolicy(RateLimitPolicies.Default, context => context.UserOrIpAddress())
     .AddRateLimitPolicy(RateLimitPolicies.Auth, context => context.UserOrIpAddress())
-    .AddRateLimitPolicy(RateLimitPolicies.ScheduleCalendar, context => context.RouteValue("token"));
+    .AddRateLimitPolicy(RateLimitPolicies.Search, context => context.RouteValue("search"));
 
 builder.AddOpenApi(serviceVersion);
 

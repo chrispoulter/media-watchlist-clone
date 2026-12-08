@@ -18,16 +18,6 @@ public class MediaWatchlistDbContext(DbContextOptions<MediaWatchlistDbContext> o
 {
     public virtual DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
-    public virtual DbSet<Channel> Channels { get; set; }
-
-    public virtual DbSet<Competition> Competitions { get; set; }
-
-    public virtual DbSet<Team> Teams { get; set; }
-
-    public virtual DbSet<Fixture> Fixtures { get; set; }
-
-    public virtual DbSet<UserFixture> UserFixtures { get; set; }
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

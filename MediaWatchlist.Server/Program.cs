@@ -6,9 +6,9 @@ using MediaWatchlist.Server.Common.Authentication;
 using MediaWatchlist.Server.Common.Caching;
 using MediaWatchlist.Server.Common.Email;
 using MediaWatchlist.Server.Common.Infrastructure;
+using MediaWatchlist.Server.Common.MediaProviders;
 using MediaWatchlist.Server.Common.Messaging;
 using MediaWatchlist.Server.Common.RateLimiting;
-using MediaWatchlist.Server.Common.Tmdb;
 using MediaWatchlist.Server.Features;
 
 var assembly = Assembly.GetExecutingAssembly();
@@ -30,7 +30,7 @@ builder.AddForwardedHeaders();
 builder.AddDataProtection<MediaWatchlistDbContext>();
 builder.AddAuthentication<User, MediaWatchlistDbContext>();
 builder.AddCaching();
-builder.AddTmdb();
+builder.AddMediaProvider();
 builder
     .AddRateLimiting()
     .AddRateLimitPolicy(RateLimitPolicies.Default, context => context.UserOrIpAddress())

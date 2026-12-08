@@ -1,8 +1,8 @@
 using MediaWatchlist.Data.WatchlistItems;
 
-namespace MediaWatchlist.Server.Common.Tmdb;
+namespace MediaWatchlist.Server.Common.MediaProviders;
 
-public record TmdbMedia(
+public record MediaSearchResult(
     string ProviderId,
     MediaType MediaType,
     string Title,

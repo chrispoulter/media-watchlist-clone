@@ -2,7 +2,7 @@ using MediaWatchlist.Data;
 using MediaWatchlist.Server.Common.Authentication;
 using MediaWatchlist.Server.Common.Caching;
 using MediaWatchlist.Server.Common.Infrastructure;
-using MediaWatchlist.Server.Common.Tmdb;
+using MediaWatchlist.Server.Common.MediaProviders;
 using MediaWatchlist.Server.Common.Validation;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,13 +20,13 @@ public class SearchEndpoint : IEndpoint
             .WithTags(Tags.Search)
             .WithSummary("Search")
             .WithDescription(
-                "Search TMDB for movies and TV shows, flagging any already in the current user's watchlist."
+                "Search for movies and TV shows, flagging any already in the current user's watchlist."
             );
     }
 
     private static async Task<IResult> HandleAsync(
         [AsParameters] SearchRequest request,
-        ITmdbClient tmdbClient,
+        IMediaProvider mediaProvider,
         ICacheService cacheService,
         CurrentUser currentUser,
         MediaWatchlistDbContext dbContext,
@@ -36,8 +36,8 @@ public class SearchEndpoint : IEndpoint
         var query = request.Query!.Trim().ToLowerInvariant();
 
         var results = await cacheService.GetOrCreateAsync(
-            $"search:tmdb:{query}",
-            async token => await tmdbClient.SearchAsync(query, token),
+            $"search:{mediaProvider.Name}:{query}",
+            async token => await mediaProvider.SearchAsync(query, token),
             policyName: CachePolicies.Search,
             cancellationToken: cancellationToken
         );

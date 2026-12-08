@@ -1,21 +1,17 @@
 using System.Net.Http.Headers;
 using Microsoft.Extensions.Options;
 
-namespace MediaWatchlist.Server.Common.Tmdb;
+namespace MediaWatchlist.Server.Common.MediaProviders.Tmdb;
 
 public static class TmdbExtensions
 {
-    public static IHostApplicationBuilder AddTmdb(this IHostApplicationBuilder builder)
+    public static IHostApplicationBuilder AddTmdbMediaProvider(this IHostApplicationBuilder builder)
     {
         builder
             .Services.AddOptions<TmdbSettings>()
-            .Bind(builder.Configuration.GetSection(TmdbSettings.SectionName))
-            .Validate(
-                settings => !string.IsNullOrWhiteSpace(settings.ApiReadToken),
-                $"{TmdbSettings.SectionName}:{nameof(TmdbSettings.ApiReadToken)} is required."
-            );
+            .Bind(builder.Configuration.GetSection(TmdbSettings.SectionName));
 
-        builder.Services.AddHttpClient<ITmdbClient, TmdbClient>(
+        builder.Services.AddHttpClient<IMediaProvider, TmdbMediaProvider>(
             (serviceProvider, httpClient) =>
             {
                 var settings = serviceProvider.GetRequiredService<IOptions<TmdbSettings>>().Value;

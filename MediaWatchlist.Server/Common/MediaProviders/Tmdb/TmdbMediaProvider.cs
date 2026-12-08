@@ -3,22 +3,24 @@ using System.Text.Json;
 using MediaWatchlist.Data.WatchlistItems;
 using Microsoft.Extensions.Options;
 
-namespace MediaWatchlist.Server.Common.Tmdb;
+namespace MediaWatchlist.Server.Common.MediaProviders.Tmdb;
 
-public class TmdbClient(
+public class TmdbMediaProvider(
     HttpClient httpClient,
     IOptions<TmdbSettings> settings,
-    ILogger<TmdbClient> logger
-) : ITmdbClient
+    ILogger<TmdbMediaProvider> logger
+) : IMediaProvider
 {
-    public const string ProviderPrefix = "tmdb:";
+    public const string ProviderName = "tmdb";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
     };
 
-    public async Task<IReadOnlyList<TmdbMedia>> SearchAsync(
+    public string Name => ProviderName;
+
+    public async Task<IReadOnlyList<MediaSearchResult>> SearchAsync(
         string query,
         CancellationToken cancellationToken = default
     )
@@ -49,8 +51,8 @@ public class TmdbClient(
         [
             .. (data?.Results ?? [])
                 .Where(item => item.MediaType is "movie" or "tv")
-                .Select(item => new TmdbMedia(
-                    $"{ProviderPrefix}{item.Id}",
+                .Select(item => new MediaSearchResult(
+                    $"{ProviderName}:{item.Id}",
                     item.MediaType == "movie" ? MediaType.Movie : MediaType.TvShow,
                     (item.Title ?? item.Name)!,
                     string.IsNullOrEmpty(item.PosterPath)

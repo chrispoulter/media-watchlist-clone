@@ -40,7 +40,7 @@ Aspire starts PostgreSQL, Mailpit, the migration service, the server (`server`) 
 - API docs (Scalar): the `server` resource's link in the Aspire dashboard
 - Mailpit, which receives confirmation and password reset emails: http://localhost:8025
 
-The migration service applies migrations and exits, and the server starts once it has finished. The server won't start without a TMDB token, so set one up first.
+The migration service applies migrations and exits, and the server starts once it has finished. Search needs a TMDB token, so set one up first.
 
 > PostgreSQL (5432) and Mailpit (1025 and 8025) use fixed host ports and persistent containers. Stop anything else that uses those ports, or change them in `MediaWatchlist.AppHost/AppHost.cs`.
 
@@ -73,7 +73,7 @@ Google sign-in is optional. It's turned on only when `Authentication:Google:Clie
 
 ### TMDB
 
-Search uses the TMDB API, and the server won't start without `Tmdb:ApiReadToken`.
+Search uses the TMDB API by default, and needs `Tmdb:ApiReadToken`.
 
 1. Create a free account at [themoviedb.org](https://www.themoviedb.org/), then go to **Settings → API** and request an API key.
 2. Copy the **API Read Access Token** (the long token, not the short API key).
@@ -109,7 +109,14 @@ Static files are served by `StaticFileExtensions`. Files under `/assets` have co
 
 ### Search and watchlist
 
-Search goes through the server to TMDB (`MediaWatchlist.Server/Common/Tmdb`), and results are cached for a few minutes so repeated searches don't call TMDB again. Adding a title to the watchlist stores a copy of its details, so viewing the watchlist never calls TMDB.
+Search goes through the server to a media provider, and results are cached for a few minutes so repeated searches don't call the provider again. Adding a title to the watchlist stores a copy of its details, so viewing the watchlist never calls the provider.
+
+TMDB is the only provider today, but it sits behind `IMediaProvider` (`MediaWatchlist.Server/Common/MediaProviders`), and `MediaProvider:Name` chooses which one is used. Each title is saved with a provider ID made of the provider's name and its own ID, such as `tmdb:603`. To add a provider:
+
+1. Implement `IMediaProvider`, with a `Name` that never changes once items are saved.
+2. Register it in `MediaProviderExtensions.AddMediaProvider` under that name.
+
+Watchlist items keep their provider ID, so switching providers doesn't affect items already saved, but new items can only come from the active provider.
 
 ## Development
 

@@ -11,6 +11,7 @@ services:
       ConnectionStrings__Mail: Endpoint=smtp://host.docker.internal:1025
       Email__SiteUrl: http://localhost:5257
       Email__FromAddress: media-watchlist@chrispoulter.com
+      Tmdb__ApiReadToken: ${TMDB_API_READ_TOKEN:-your-tmdb-api-read-token}
       # VITE_FEATURE_X: ${VITE_FEATURE_X:-}
       Logging__Console__FormatterName: json
       Logging__LogLevel__Microsoft.EntityFrameworkCore: Warning

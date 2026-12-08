@@ -1,6 +1,7 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
 var postgresPassword = builder.AddParameter("PostgresPassword", secret: true);
+var tmdbApiReadToken = builder.AddParameter("TmdbApiReadToken", secret: true);
 
 var postgres = builder
     .AddPostgres("postgres", password: postgresPassword, port: 5432)
@@ -28,6 +29,7 @@ var server = builder
     .WithUrlForEndpoint("http", u => u.Url = "/scalar")
     .WithReference(database)
     .WithReference(mailpit)
+    .WithEnvironment("Tmdb__ApiReadToken", tmdbApiReadToken)
     .WaitFor(mailpit)
     .WaitForCompletion(migrations);
 

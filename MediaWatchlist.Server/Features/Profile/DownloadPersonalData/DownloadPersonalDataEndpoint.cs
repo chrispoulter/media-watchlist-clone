@@ -1,11 +1,9 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using MediaWatchlist.Data;
 using MediaWatchlist.Data.Users;
 using MediaWatchlist.Server.Common.Authentication;
 using MediaWatchlist.Server.Common.Infrastructure;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 
 namespace MediaWatchlist.Server.Features.Profile.DownloadPersonalData;
 
@@ -31,9 +29,7 @@ public class DownloadPersonalDataEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         CurrentUser currentUser,
-        UserManager<User> userManager,
-        MediaWatchlistDbContext dbContext,
-        CancellationToken cancellationToken
+        UserManager<User> userManager
     )
     {
         var user = await userManager.GetUserAsync(currentUser);
@@ -48,29 +44,13 @@ public class DownloadPersonalDataEndpoint : IEndpoint
 
         var logins = await userManager.GetLoginsAsync(user);
 
-        var bookmarks = await dbContext
-            .UserFixtures.AsNoTracking()
-            .IgnoreQueryFilters()
-            .Where(uf => uf.UserId == user.Id)
-            .OrderBy(uf => uf.Fixture.KickoffUtc)
-            .Select(uf => new PersonalDataBookmark(
-                uf.Fixture.HomeTeam.Name,
-                uf.Fixture.AwayTeam.Name,
-                uf.Fixture.Competition.Name,
-                uf.Fixture.KickoffUtc,
-                uf.CreatedAt
-            ))
-            .ToListAsync(cancellationToken);
-
         var response = new PersonalDataResponse(
             user.Id,
             user.Name,
             user.Email,
             user.EmailConfirmed,
             user.TwoFactorEnabled,
-            logins.Select(l => l.LoginProvider),
-            user.CalendarFeedToken,
-            bookmarks
+            logins.Select(l => l.LoginProvider)
         );
 
         return Results.File(

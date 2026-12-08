@@ -8,6 +8,7 @@ using MediaWatchlist.Server.Common.Email;
 using MediaWatchlist.Server.Common.Infrastructure;
 using MediaWatchlist.Server.Common.Messaging;
 using MediaWatchlist.Server.Common.RateLimiting;
+using MediaWatchlist.Server.Common.Tmdb;
 using MediaWatchlist.Server.Features;
 
 var assembly = Assembly.GetExecutingAssembly();
@@ -29,11 +30,12 @@ builder.AddForwardedHeaders();
 builder.AddDataProtection<MediaWatchlistDbContext>();
 builder.AddAuthentication<User, MediaWatchlistDbContext>();
 builder.AddCaching();
+builder.AddTmdb();
 builder
     .AddRateLimiting()
     .AddRateLimitPolicy(RateLimitPolicies.Default, context => context.UserOrIpAddress())
     .AddRateLimitPolicy(RateLimitPolicies.Auth, context => context.UserOrIpAddress())
-    .AddRateLimitPolicy(RateLimitPolicies.Search, context => context.RouteValue("search"));
+    .AddRateLimitPolicy(RateLimitPolicies.Search, context => context.UserOrIpAddress());
 
 builder.AddOpenApi(serviceVersion);
 

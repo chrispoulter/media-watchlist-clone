@@ -1,9 +1,4 @@
 using System.Reflection;
-using MediaWatchlist.Data.Channels;
-using MediaWatchlist.Data.Competitions;
-using MediaWatchlist.Data.Fixtures;
-using MediaWatchlist.Data.Schedule;
-using MediaWatchlist.Data.Teams;
 using MediaWatchlist.Data.Users;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;

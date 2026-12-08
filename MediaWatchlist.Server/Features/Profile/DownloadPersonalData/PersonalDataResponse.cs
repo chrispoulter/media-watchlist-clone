@@ -6,15 +6,5 @@ public record PersonalDataResponse(
     string? Email,
     bool EmailConfirmed,
     bool TwoFactorEnabled,
-    IEnumerable<string> LinkedAccounts,
-    string? CalendarFeedToken,
-    IEnumerable<PersonalDataBookmark> BookmarkedFixtures
-);
-
-public record PersonalDataBookmark(
-    string HomeTeam,
-    string AwayTeam,
-    string Competition,
-    DateTimeOffset KickoffUtc,
-    DateTimeOffset BookmarkedAt
+    IEnumerable<string> LinkedAccounts
 );

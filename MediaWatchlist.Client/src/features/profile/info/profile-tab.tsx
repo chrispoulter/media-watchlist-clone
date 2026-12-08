@@ -86,7 +86,7 @@ export function ProfileTab() {
                     </CardTitle>
                     <CardDescription>
                         Download a copy of your personal data, including your
-                        bookmarked fixtures
+                        watchlist
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

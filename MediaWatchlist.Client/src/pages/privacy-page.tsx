@@ -10,16 +10,16 @@ export function PrivacyPage() {
                     <h1 className="text-3xl font-bold tracking-tight text-foreground">
                         Privacy Policy
                     </h1>
-                    <p className="text-sm">Last updated: 14 October 2026</p>
+                    <p className="text-sm">Last updated: 8 December 2026</p>
                 </header>
 
                 <p>
-                    Media Watchlist is a personal, non-commercial project
-                    run by Chris Poulter. This policy explains what information
-                    the app collects, why, and what you can do about it. In
-                    short: we only keep what is needed to sign you in and save
-                    your bookmarked fixtures. There are no ads, no analytics,
-                    and your data is never sold or shared for marketing.
+                    Media Watchlist is a personal, non-commercial project run by
+                    Chris Poulter. This policy explains what information the app
+                    collects, why, and what you can do about it. In short: we
+                    only keep what is needed to sign you in and save your
+                    watchlist. There are no ads, no analytics, and your data is
+                    never sold or shared for marketing.
                 </p>
 
                 <section className="space-y-3">
@@ -49,20 +49,10 @@ export function PrivacyPage() {
                         </li>
                         <li>
                             <strong className="text-foreground">
-                                Bookmarked fixtures
+                                Your watchlist
                             </strong>{' '}
-                            — the fixtures you bookmark and when you bookmarked
-                            them.
-                        </li>
-                        <li>
-                            <strong className="text-foreground">
-                                Calendar feed
-                            </strong>{' '}
-                            — a private, randomly generated link to your
-                            personal calendar feed. Anyone with the link can see
-                            your bookmarked fixtures, so keep it to yourself.
-                            You can reset it at any time to stop the old link
-                            working.
+                            — the films and TV shows you add, when you added
+                            them, and the order you put them in.
                         </li>
                         <li>
                             <strong className="text-foreground">
@@ -86,8 +76,7 @@ export function PrivacyPage() {
                     <p>Your information is used only to:</p>
                     <ul>
                         <li>create your account and sign you in;</li>
-                        <li>store and display your bookmarked fixtures;</li>
-                        <li>provide your personal calendar feed;</li>
+                        <li>store and display your watchlist;</li>
                         <li>
                             send account emails, such as email verification and
                             password resets;
@@ -146,20 +135,14 @@ export function PrivacyPage() {
                         </li>
                         <li>
                             <strong className="text-foreground">
-                                Fixture listings
+                                The Movie Database (TMDB)
                             </strong>{' '}
-                            — fixture and TV channel information is gathered
-                            from publicly available listings by our server. No
-                            information about you is sent to these sources.
-                        </li>
-                        <li>
-                            <strong className="text-foreground">
-                                Calendar services
-                            </strong>{' '}
-                            — the "Add to calendar" options open Google Calendar
-                            or Outlook with the fixture details filled in. These
-                            are only used if you choose them, and are covered by
-                            those services' own privacy policies.
+                            — provides film and TV information. Searches are
+                            sent from our server, and poster images are loaded
+                            directly from TMDB's servers, which will see your IP
+                            address. No account information is shared with TMDB.
+                            This product uses the TMDB API but is not endorsed
+                            or certified by TMDB.
                         </li>
                         <li>
                             <strong className="text-foreground">
@@ -176,9 +159,9 @@ export function PrivacyPage() {
                         How long we keep it
                     </h2>
                     <p>
-                        Your account, bookmarks and calendar feed are kept until
-                        you delete your account. Sessions expire automatically,
-                        and verification and password reset links expire shortly
+                        Your account and watchlist are kept until you delete
+                        your account. Sessions expire automatically, and
+                        verification and password reset links expire shortly
                         after they are sent.
                     </p>
                 </section>
@@ -198,8 +181,7 @@ export function PrivacyPage() {
                         , download a copy of your data as a JSON file, and
                         delete your account at any time from the Danger zone
                         tab. Deleting your account permanently removes your
-                        profile, linked sign-in methods, bookmarked fixtures and
-                        calendar feed.
+                        profile, linked sign-in methods and watchlist.
                     </p>
                     <p>
                         Under UK data protection law you also have the right to

@@ -4,16 +4,18 @@ import { NotFoundPage } from '@/pages/not-found-page';
 import { PrivacyPage } from '@/pages/privacy-page';
 
 import { accountRoutes } from '@/features/account/account-routes';
-import { fixturesRoutes } from '@/features/fixtures/fixtures-routes';
 import { profileRoutes } from '@/features/profile/profile-routes';
+import { searchRoutes } from '@/features/search/search-routes';
+import { watchlistRoutes } from '@/features/watchlist/watchlist-routes';
 
 export default function App() {
     return (
         <Routes>
             <Route element={<RootLayout />}>
-                {fixturesRoutes}
                 {accountRoutes}
                 {profileRoutes}
+                {searchRoutes}
+                {watchlistRoutes}
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Route>

@@ -1,12 +1,22 @@
 import { NavLink } from 'react-router';
-import { Tv } from 'lucide-react';
+import { ListVideo, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/components/auth-provider';
 
-const navItems = [{ to: '/', label: 'Fixtures', icon: Tv }];
+const navItems = [
+    { to: '/', label: 'Watchlist', icon: ListVideo },
+    { to: '/search', label: 'Search', icon: Search },
+];
 
 export function MainMenu() {
+    const { user } = useAuth();
+
+    if (!user) {
+        return null;
+    }
+
     return (
-        <nav className="flex items-center gap-1">
+        <nav aria-label="Main" className="flex items-center gap-1">
             {navItems.map(({ to, label, icon: Icon }) => (
                 <Button
                     key={to}
@@ -14,8 +24,8 @@ export function MainMenu() {
                     asChild
                     className="aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground"
                 >
-                    <NavLink to={to}>
-                        <Icon className="sm:hidden" />
+                    <NavLink to={to} end>
+                        <Icon aria-hidden="true" className="sm:hidden" />
                         <span className="sr-only sm:not-sr-only">{label}</span>
                     </NavLink>
                 </Button>

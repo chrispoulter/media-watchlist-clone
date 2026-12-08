@@ -20,7 +20,7 @@ export function MediaCard({
 }: MediaCardProps) {
     const year = releaseDate?.slice(0, 4);
     const fallback =
-        mediaType === 'tv-show' ? '/default-tv-show.svg' : '/default-movie.svg';
+        mediaType === 'TvShow' ? '/default-tv-show.svg' : '/default-movie.svg';
 
     return (
         <div className="flex flex-row overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm">

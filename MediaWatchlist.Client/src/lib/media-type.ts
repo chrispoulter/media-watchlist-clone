@@ -1,1 +1,1 @@
-export type MediaType = 'movie' | 'tv-show';
+export type MediaType = 'Movie' | 'TvShow';

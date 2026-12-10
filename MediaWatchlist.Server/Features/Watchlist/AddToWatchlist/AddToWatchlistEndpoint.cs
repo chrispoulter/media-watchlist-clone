@@ -31,19 +31,21 @@ public class AddToWatchlistEndpoint : IEndpoint
         CancellationToken cancellationToken
     )
     {
-        var stats = await dbContext
+        var count = await dbContext
             .WatchlistItems.Where(w => w.UserId == currentUser.Id)
-            .GroupBy(_ => 1)
-            .Select(g => new { Count = g.Count(), MaxPosition = g.Max(w => w.Position) })
-            .FirstOrDefaultAsync(cancellationToken);
+            .CountAsync(cancellationToken);
 
-        if (stats?.Count >= WatchlistLimits.MaxItems)
+        if (count >= WatchlistLimits.MaxItems)
         {
             return Results.Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 title: $"Watchlist limit of {WatchlistLimits.MaxItems} items reached."
             );
         }
+
+        var maxPosition = await dbContext
+            .WatchlistItems.Where(w => w.UserId == currentUser.Id)
+            .MaxAsync(w => (int?)w.Position, cancellationToken);
 
         var item = new WatchlistItem
         {
@@ -54,7 +56,7 @@ public class AddToWatchlistEndpoint : IEndpoint
             PosterUrl = request.PosterUrl,
             Overview = request.Overview,
             ReleaseDate = request.ReleaseDate,
-            Position = (stats?.MaxPosition ?? -1) + 1,
+            Position = (maxPosition ?? -1) + 1,
         };
 
         dbContext.WatchlistItems.Add(item);

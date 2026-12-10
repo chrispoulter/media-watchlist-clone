@@ -26,7 +26,6 @@ public class ReorderWatchlistEndpoint : IEndpoint
         ReorderWatchlistRequest request,
         CurrentUser currentUser,
         MediaWatchlistDbContext dbContext,
-        ILogger<ReorderWatchlistEndpoint> logger,
         CancellationToken cancellationToken
     )
     {
@@ -36,12 +35,6 @@ public class ReorderWatchlistEndpoint : IEndpoint
 
         if (items.Count != request.Ids.Length || !request.Ids.All(items.ContainsKey))
         {
-            logger.LogWarning(
-                "Watchlist reorder ids mismatch: {RequestCount} given, {ItemCount} held",
-                request.Ids.Length,
-                items.Count
-            );
-
             return Results.ValidationProblem(
                 new Dictionary<string, string[]>
                 {
@@ -59,8 +52,6 @@ public class ReorderWatchlistEndpoint : IEndpoint
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
-
-        logger.LogInformation("Watchlist reordered with {Count} items", request.Ids.Length);
 
         return Results.NoContent();
     }

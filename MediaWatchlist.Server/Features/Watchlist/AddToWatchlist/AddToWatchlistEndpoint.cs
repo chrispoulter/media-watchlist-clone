@@ -28,7 +28,6 @@ public class AddToWatchlistEndpoint : IEndpoint
         AddToWatchlistRequest request,
         CurrentUser currentUser,
         MediaWatchlistDbContext dbContext,
-        ILogger<AddToWatchlistEndpoint> logger,
         CancellationToken cancellationToken
     )
     {
@@ -69,24 +68,11 @@ public class AddToWatchlistEndpoint : IEndpoint
                     is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation }
             )
         {
-            logger.LogWarning(
-                "Duplicate watchlist item {ProviderId} {MediaType}",
-                request.ProviderId,
-                request.MediaType
-            );
-
             return Results.Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 title: "Item already exists in watchlist."
             );
         }
-
-        logger.LogInformation(
-            "Watchlist item {ItemId} added for {ProviderId} {MediaType}",
-            item.Id,
-            item.ProviderId,
-            item.MediaType
-        );
 
         return Results.Created(
             $"/api/watchlist/{item.Id}",

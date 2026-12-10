@@ -22,7 +22,6 @@ public class RemoveFromWatchlistEndpoint : IEndpoint
         int id,
         CurrentUser currentUser,
         MediaWatchlistDbContext dbContext,
-        ILogger<RemoveFromWatchlistEndpoint> logger,
         CancellationToken cancellationToken
     )
     {
@@ -32,15 +31,11 @@ public class RemoveFromWatchlistEndpoint : IEndpoint
 
         if (deleted == 0)
         {
-            logger.LogWarning("Watchlist item {ItemId} not found", id);
-
             return Results.Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 title: "Item not found in watchlist."
             );
         }
-
-        logger.LogInformation("Watchlist item {ItemId} removed", id);
 
         return Results.NoContent();
     }

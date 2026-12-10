@@ -42,11 +42,10 @@ public class SearchEndpoint : IEndpoint
             cancellationToken: cancellationToken
         );
 
-        var media = results
-            .Select(item => (ProviderId: $"{mediaProvider.Source}:{item.ExternalId}", Item: item))
+        var providerIds = results
+            .Select(item => $"{mediaProvider.Source}:{item.ExternalId}")
+            .Distinct()
             .ToList();
-
-        var providerIds = media.Select(m => m.ProviderId).Distinct().ToList();
 
         var watchlistItemIds = await dbContext
             .WatchlistItems.AsNoTracking()
@@ -54,14 +53,17 @@ public class SearchEndpoint : IEndpoint
             .ToDictionaryAsync(w => (w.ProviderId, w.MediaType), w => w.Id, cancellationToken);
 
         return Results.Ok(
-            media.Select(m => new SearchResultResponse(
-                m.ProviderId,
-                m.Item.MediaType,
-                m.Item.Title,
-                m.Item.PosterUrl,
-                m.Item.Overview,
-                m.Item.ReleaseDate,
-                watchlistItemIds.TryGetValue((m.ProviderId, m.Item.MediaType), out var id)
+            results.Select(item => new SearchResultResponse(
+                $"{mediaProvider.Source}:{item.ExternalId}",
+                item.MediaType,
+                item.Title,
+                item.PosterUrl,
+                item.Overview,
+                item.ReleaseDate,
+                watchlistItemIds.TryGetValue(
+                    ($"{mediaProvider.Source}:{item.ExternalId}", item.MediaType),
+                    out var id
+                )
                     ? id
                     : null
             ))

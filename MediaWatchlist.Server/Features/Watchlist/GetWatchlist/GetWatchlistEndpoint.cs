@@ -28,7 +28,16 @@ public class GetWatchlistEndpoint : IEndpoint
             .Where(w => w.UserId == currentUser.Id)
             .OrderBy(w => w.Position)
             .ThenBy(w => w.Id)
-            .Select(WatchlistItemResponse.Projection)
+            .Select(w => new WatchlistItemResponse(
+                w.Id,
+                w.ProviderId,
+                w.MediaType,
+                w.Title,
+                w.PosterUrl,
+                w.Overview,
+                w.ReleaseDate,
+                w.AddedAt
+            ))
             .ToListAsync(cancellationToken);
 
         return Results.Ok(items);

@@ -88,6 +88,18 @@ public class AddToWatchlistEndpoint : IEndpoint
             item.MediaType
         );
 
-        return Results.Created($"/api/watchlist/{item.Id}", WatchlistItemResponse.From(item));
+        return Results.Created(
+            $"/api/watchlist/{item.Id}",
+            new WatchlistItemResponse(
+                item.Id,
+                item.ProviderId,
+                item.MediaType,
+                item.Title,
+                item.PosterUrl,
+                item.Overview,
+                item.ReleaseDate,
+                item.AddedAt
+            )
+        );
     }
 }

@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediaWatchlist.Data.WatchlistItems;
+using MediaWatchlist.Server.Common.Validation;
 
 namespace MediaWatchlist.Server.Features.Watchlist.AddToWatchlist;
 
@@ -19,14 +20,7 @@ public class AddToWatchlistRequestValidator : AbstractValidator<AddToWatchlistRe
         RuleFor(x => x.ProviderId).NotEmpty().MaximumLength(100);
         RuleFor(x => x.MediaType).NotNull().IsInEnum();
         RuleFor(x => x.Title).NotEmpty().MaximumLength(500);
-        RuleFor(x => x.PosterUrl)
-            .MaximumLength(2048)
-            .Must(url =>
-                url is null
-                || Uri.TryCreate(url, UriKind.Absolute, out var uri)
-                    && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
-            )
-            .WithMessage("'{PropertyName}' must be a valid URL.");
+        RuleFor(x => x.PosterUrl).MaximumLength(2048).HttpUrl();
         RuleFor(x => x.Overview).MaximumLength(5000);
     }
 }

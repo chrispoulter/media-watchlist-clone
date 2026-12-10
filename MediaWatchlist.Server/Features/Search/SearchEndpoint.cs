@@ -43,7 +43,7 @@ public class SearchEndpoint : IEndpoint
         );
 
         var providerIds = results
-            .Select(item => $"{mediaProvider.Source}:{item.ExternalId}")
+            .Select(m => $"{mediaProvider.Source}:{m.ExternalId}")
             .Distinct()
             .ToList();
 
@@ -53,15 +53,15 @@ public class SearchEndpoint : IEndpoint
             .ToDictionaryAsync(w => (w.ProviderId, w.MediaType), w => w.Id, cancellationToken);
 
         return Results.Ok(
-            results.Select(item => new SearchResultResponse(
-                $"{mediaProvider.Source}:{item.ExternalId}",
-                item.MediaType,
-                item.Title,
-                item.PosterUrl,
-                item.Overview,
-                item.ReleaseDate,
+            results.Select(m => new SearchResultResponse(
+                $"{mediaProvider.Source}:{m.ExternalId}",
+                m.MediaType,
+                m.Title,
+                m.PosterUrl,
+                m.Overview,
+                m.ReleaseDate,
                 watchlistItemIds.TryGetValue(
-                    ($"{mediaProvider.Source}:{item.ExternalId}", item.MediaType),
+                    ($"{mediaProvider.Source}:{m.ExternalId}", m.MediaType),
                     out var id
                 )
                     ? id
